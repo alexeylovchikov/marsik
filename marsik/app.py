@@ -1,12 +1,13 @@
 """Ties everything together: the tray icon, the timer, the windows."""
 import sys
 import time
+from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer, Qt
-from PySide6.QtGui import QAction, QGuiApplication, QIcon, QImage, QPainter, QPixmap
+from PySide6.QtGui import QAction, QGuiApplication, QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
-from .cat_window import CatWindow, load_strip
+from .cat_window import CatWindow
 from .effects import Scene
 from .inputs import Inputs
 from .overlay import Overlays
@@ -14,25 +15,12 @@ from .prefs import PrefsWindow
 from .settings import Settings
 
 TICK_INTERVAL = 16
+ICON = Path(__file__).with_name("assets") / "icon.png"
 
 
 def app_icon():
-    """The sitting cat, cut out of its sprite."""
-    frame = load_strip("groom")[0].toImage()
-    # Trim the empty margins so that the cat fills the icon
-    left, top, right, bottom = frame.width(), frame.height(), 0, 0
-    for y in range(0, frame.height(), 2):
-        for x in range(0, frame.width(), 2):
-            if frame.pixelColor(x, y).alpha() > 16:
-                left, top = min(left, x), min(top, y)
-                right, bottom = max(right, x), max(bottom, y)
-    side = max(right - left, bottom - top) + 8
-    square = QImage(side, side, QImage.Format.Format_ARGB32_Premultiplied)
-    square.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(square)
-    painter.drawImage((side - (right - left)) // 2 - left, (side - (bottom - top)) // 2 - top, frame)
-    painter.end()
-    return QIcon(QPixmap.fromImage(square))
+    """The head of the cat, for the tray and the windows."""
+    return QIcon(str(ICON))
 
 
 class Marsik(QObject):
@@ -45,7 +33,7 @@ class Marsik(QObject):
         self.overlays = Overlays(self.scene)
         self.cat = None
         self.prefs = None
-        self._icon = app_icon()
+        self.icon = app_icon()
         self._last_tick = time.monotonic()
 
         self._create_tray()
@@ -73,7 +61,7 @@ class Marsik(QObject):
         self._menu.addAction(self.tr("Settings"), self.show_prefs)
         self._menu.addAction(self.tr("Quit"), QGuiApplication.instance().quit)
 
-        self.tray = QSystemTrayIcon(self._icon, self)
+        self.tray = QSystemTrayIcon(self.icon, self)
         self.tray.setToolTip("Marsik")
         self.tray.setContextMenu(self._menu)
         self.tray.activated.connect(self._on_tray_activated)
@@ -120,7 +108,7 @@ class Marsik(QObject):
     def show_prefs(self):
         if self.prefs is None:
             self.prefs = PrefsWindow(self.settings)
-            self.prefs.setWindowIcon(self._icon)
+            self.prefs.setWindowIcon(self.icon)
         self.prefs.show()
         self.prefs.raise_()
         self.prefs.activateWindow()

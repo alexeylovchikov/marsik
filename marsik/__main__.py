@@ -54,6 +54,7 @@ def main():
     from .app import Marsik
 
     marsik = Marsik()
+    application.setWindowIcon(marsik.icon)
     application.aboutToQuit.connect(marsik.shutdown)
     # Without a tray icon the settings window is the only way to reach the
     # application, and closing it is the only way to quit

@@ -72,6 +72,38 @@ Changes apply immediately and are stored by Qt: in the registry on Windows, in
 | Pointer trail | enable, while Ctrl is held or always, animation, shape, size, line thickness, duration, color |
 | Cat | enable, size, distance to the cursor |
 
+## Windows installer
+
+`Marsik-<version>-win64.msi` installs the application for the current user, without
+administrator rights, adds it to the Start menu and can start it when the installation
+finishes. Nothing else is needed on the computer: Python and Qt are inside. A newer
+installer replaces the installed version; remove it in **Settings → Apps** like any other
+program.
+
+The installer can only be built on Windows. There are two ways:
+
+- **On GitHub.** Push a tag that matches the version in `marsik/__init__.py`, for example
+  `v1.0.0`, or start the **Windows installer** workflow by hand in the Actions tab. The
+  installer is attached to the workflow run, and for a tag also to the release.
+- **On a Windows computer** with Python 3.12:
+
+  ```bash
+  python -m pip install -r requirements-build.txt
+  ```
+
+  ```bash
+  python packaging/freeze.py bdist_msi
+  ```
+
+  The installer appears in `dist`.
+
+The installer is not signed, so Windows SmartScreen warns about an unknown publisher the
+first time it is started. Signing needs a code signing certificate.
+
+To release a new version, change `__version__` in `marsik/__init__.py`; the version of the
+installer is taken from there. After replacing `marsik/assets/icon.png`, run
+`python packaging/make_icon.py` to rebuild the Windows icon.
+
 ## Translations
 
 The interface is shown in the language of the system: English, German, French, Dutch or
@@ -108,6 +140,7 @@ of pointer movement, clicks and holds.
 | `marsik/settings.py` | settings, their defaults and limits |
 | `marsik/prefs.py` | the settings window |
 | `marsik/app.py` | tray icon and the timer that drives everything |
+| `packaging/freeze.py` | builds the standalone application and the Windows installer |
 
 ## License
 

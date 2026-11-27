@@ -85,6 +85,14 @@ class AppTest(unittest.TestCase):
         self.app.tick()
         self.assertFalse(any(window.isVisible() for window in windows))
 
+    def test_icon_is_the_cat_head(self):
+        self.assertFalse(self.app.icon.isNull())
+        image = self.app.icon.pixmap(64, 64).toImage()
+        # The corners are transparent, the middle of the face is not
+        self.assertEqual(image.pixelColor(1, 1).alpha(), 0)
+        self.assertGreater(image.pixelColor(32, 40).alpha(), 240)
+        self.assertFalse(self.app.tray.icon().isNull())
+
     def test_tray_menu_and_settings_window(self):
         labels = [action.text() for action in self.app._menu.actions()]
         self.assertEqual(labels, ["Mouse indicator", "Pointer trail (hold Ctrl)", "Cat", "",
