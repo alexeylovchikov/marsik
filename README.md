@@ -69,8 +69,8 @@ A right click on the cat opens the same menu.
 | System | Status |
 |---|---|
 | Linux, X11 | Works. Checked through XWayland with injected input: clicks pass through the overlay, all three buttons and <kbd>Ctrl</kbd> are seen, the cat can be clicked, carried and thrown. A native X11 session has not been tried yet. |
-| Windows | Should work; the code for reading mouse buttons is written but **not tested**. |
-| macOS | Should work after you allow input monitoring; **not tested**. |
+| Windows | The package is built and the automated tests pass on Windows, but nobody has tried it on a real desktop yet. |
+| macOS | The package is built and the automated tests pass on macOS, but nobody has tried it on a real desktop yet. It needs the permission for input monitoring. |
 | Linux, Wayland | Does not work. See below. |
 
 Wayland does not let an application see the pointer and the mouse buttons over other
