@@ -39,7 +39,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -t .
 
-  windows:
+  # The application can only be frozen on Windows; the installer is made from it on Linux,
+  # with wixl from msitools (see packaging/windows/build-msi.sh)
+  windows-app:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
@@ -49,12 +51,33 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
       - run: python -m pip install -r requirements-build.txt
-      - name: Build the installer
-        run: python packaging/freeze.py bdist_msi
+      - name: Freeze the application
+        run: python packaging/freeze.py build_exe --build-exe build/Marsik
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-app
+          path: build/Marsik
+          if-no-files-found: error
+
+  windows:
+    needs: windows-app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-app
+          path: build/Marsik
+      - name: Install wixl
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends msitools wixl zip
+      - name: Build the installer and the zip
+        run: sh packaging/windows/build-msi.sh build/Marsik
       - uses: actions/upload-artifact@v4
         with:
           name: marsik-windows
-          path: dist/*.msi
+          path: |
+            dist/*.msi
+            dist/*.zip
           if-no-files-found: error
 
   macos:
@@ -134,6 +157,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: packages
+          # Only the packages, not the frozen application the installer is made from
+          pattern: marsik-*
           merge-multiple: true
       - name: Attach the packages to the release
         env:

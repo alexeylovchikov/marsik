@@ -3,8 +3,10 @@
 Run from the root of the repository, on the system the build is for:
 
     python packaging/freeze.py build_exe        the application in build/
-    python packaging/freeze.py bdist_msi        Windows: the installer in dist/
     python packaging/freeze.py bdist_dmg        macOS: the disk image in build/
+
+The Windows installer is made from the application frozen with build_exe by
+packaging/windows/build-msi.sh.
 """
 import os
 import sys
@@ -20,9 +22,6 @@ from marsik import __version__  # noqa: E402
 
 PACKAGE = ROOT / "marsik"
 ICON = PACKAGE / "assets" / "icon.ico"
-# Identifies Marsik for upgrades: a new version replaces the installed one.
-# It must never change.
-UPGRADE_CODE = "{6C0D6C5E-5F0B-4E0C-9C1B-7B1E4A3E2D11}"
 
 build_exe = {
     "packages": ["marsik"],
@@ -37,19 +36,6 @@ build_exe = {
     ],
     "excludes": ["tkinter", "unittest", "pydoc", "test", "tests"],
     "include_msvcr": True,
-}
-
-bdist_msi = {
-    "upgrade_code": UPGRADE_CODE,
-    # Installs for the current user, without administrator rights
-    "all_users": False,
-    "initial_target_dir": r"[LocalAppDataFolder]\Programs\Marsik",
-    "install_icon": str(ICON),
-    "launch_on_finish": True,
-    "summary_data": {
-        "author": "Alexey Lovchikov",
-        "comments": "A mouse indicator, a pointer trail and a desktop cat in the tray",
-    },
 }
 
 bdist_mac = {
@@ -75,8 +61,6 @@ executable = Executable(
     base="gui",
     target_name="Marsik",
     icon=str(ICON) if sys.platform == "win32" else str(PACKAGE / "assets" / "icon.png"),
-    shortcut_name="Marsik",
-    shortcut_dir="ProgramMenuFolder",
     copyright="GPL-3.0",
 )
 
@@ -85,7 +69,6 @@ setup(
     version=__version__,
     description="A mouse indicator, a pointer trail and a desktop cat in the tray",
     license="GPL-3.0-or-later",
-    options={"build_exe": build_exe, "bdist_msi": bdist_msi, "bdist_mac": bdist_mac,
-             "bdist_dmg": bdist_dmg},
+    options={"build_exe": build_exe, "bdist_mac": bdist_mac, "bdist_dmg": bdist_dmg},
     executables=[executable],
 )

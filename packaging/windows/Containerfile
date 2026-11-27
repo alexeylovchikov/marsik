@@ -1,0 +1,6 @@
+# What build-msi.sh needs to make the Windows installer on Linux: wixl and wixl-heat from
+# msitools, and zip.
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends msitools wixl zip \
+ && rm -rf /var/lib/apt/lists/*

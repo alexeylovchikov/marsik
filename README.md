@@ -136,7 +136,8 @@ needed on the computer: Python and Qt are inside.
 
 | System | Package | How to use it |
 |---|---|---|
-| Windows | `Marsik-<version>-win64.msi` | Installs for the current user, without administrator rights, adds Marsik to the Start menu and can start it when the installation finishes. A newer installer replaces the installed version. |
+| Windows | `Marsik-<version>-win64.msi` | Installs Marsik for all users into Program Files, so it asks for administrator rights, and adds it to the Start menu and the desktop. A newer installer replaces the installed version. Silent install: `msiexec /i Marsik-<version>-win64.msi /qn`; without the desktop shortcut: `ADDLOCAL=Main`. |
+| Windows, no install | `Marsik-<version>-win64.zip` | Unpack it anywhere and run `Marsik\Marsik.exe`. |
 | macOS, Apple Silicon | `Marsik-<version>-macos-arm64.dmg` | Open the image and drag Marsik to Applications. Marsik lives in the menu bar and has no icon in the Dock. Allow input monitoring when macOS asks, or clicks and <kbd>Ctrl</kbd> are not seen. |
 | Linux with X11 | `Marsik-<version>-linux-x86_64.tar.gz` | Unpack it anywhere and run `Marsik/Marsik`. The system needs the usual X11 libraries of Qt, such as `libxcb-cursor0`. |
 
@@ -160,10 +161,19 @@ python -m pip install -r requirements-build.txt
 ```
 
 ```bash
-python packaging/freeze.py bdist_msi
+python packaging/freeze.py build_exe --build-exe build/Marsik
 ```
 
-Use `bdist_dmg` on macOS and `build_exe` on Linux instead of `bdist_msi`.
+On macOS, `bdist_dmg` makes the disk image. The Windows installer is described in
+`packaging/windows/marsik.wxs` and made on Linux with `wixl` from msitools, the same way as
+in CI: freeze Marsik with `build_exe` on Windows, copy `build/Marsik` over, and run
+
+```bash
+sh packaging/windows/build-msi.sh build/Marsik
+```
+
+It puts the `.msi` and the `.zip` into `dist/`. Without `wixl` installed, it runs in a
+container (podman or docker).
 
 To release a new version, change `__version__` in `marsik/__init__.py`; the version of the
 packages is taken from there. The release needs a `## Version <X.Y.Z> — <DD.MM.YYYY>`
@@ -224,7 +234,8 @@ of pointer movement, clicks and holds.
 | `marsik/prefs.py` | the settings window |
 | `marsik/autostart.py` | start at login, per platform |
 | `marsik/app.py` | tray icon and the timer that drives everything |
-| `packaging/freeze.py` | builds the standalone application and the packages |
+| `packaging/freeze.py` | builds the standalone application and the macOS disk image |
+| `packaging/windows/` | the Windows installer, made with wixl |
 
 ## Support
 
