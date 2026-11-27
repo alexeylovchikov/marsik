@@ -17,7 +17,7 @@
     <message>
         <location filename="../app.py" line="53"/>
         <source>Cat</source>
-        <translation>Кошка</translation>
+        <translation>Кот</translation>
     </message>
     <message>
         <location filename="../app.py" line="61"/>
@@ -55,7 +55,7 @@
     <message>
         <location filename="../prefs.py" line="153"/>
         <source>Cat</source>
-        <translation>Кошка</translation>
+        <translation>Кот</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="157"/>
@@ -289,12 +289,12 @@
     <message>
         <location filename="../prefs.py" line="266"/>
         <source>A cat that runs after the cursor, grooms itself and falls asleep next to it</source>
-        <translation>Кошка бегает за курсором, умывается и засыпает рядом с ним</translation>
+        <translation>Кот бегает за курсором, умывается и засыпает рядом с ним</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="269"/>
         <source>Size of the cat in pixels</source>
-        <translation>Размер кошки в пикселях</translation>
+        <translation>Размер кота в пикселях</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="270"/>
@@ -304,7 +304,7 @@
     <message>
         <location filename="../prefs.py" line="271"/>
         <source>How far from the cursor the cat stops, in pixels</source>
-        <translation>На каком расстоянии от курсора кошка останавливается, в пикселях</translation>
+        <translation>На каком расстоянии от курсора кот останавливается, в пикселях</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="273"/>
@@ -314,32 +314,32 @@
     <message>
         <location filename="../prefs.py" line="275"/>
         <source>Click the cat</source>
-        <translation>Кликните по кошке</translation>
+        <translation>Кликните по коту</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="276"/>
         <source>It swipes a paw, tumbles, rolls over or jumps</source>
-        <translation>Она бьёт лапой, кувыркается, перекатывается или прыгает</translation>
+        <translation>Он бьёт лапой, кувыркается, перекатывается или прыгает</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="277"/>
         <source>Hold the left button on the cat</source>
-        <translation>Удерживайте левую кнопку на кошке</translation>
+        <translation>Удерживайте левую кнопку на коте</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="278"/>
         <source>Pick it up by the scruff, carry it and throw it</source>
-        <translation>Возьмите её за шкирку, перенесите и бросьте</translation>
+        <translation>Возьмите его за шкирку, перенесите и бросьте</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="279"/>
         <source>Shake the cursor next to the cat</source>
-        <translation>Потрясите курсором рядом с кошкой</translation>
+        <translation>Потрясите курсором рядом с котом</translation>
     </message>
     <message>
         <location filename="../prefs.py" line="280"/>
         <source>It runs away, sulks and avoids the cursor for a minute</source>
-        <translation>Она убегает, обижается и минуту избегает курсора</translation>
+        <translation>Он убегает, обижается и минуту избегает курсора</translation>
     </message>
 </context>
 </TS>
