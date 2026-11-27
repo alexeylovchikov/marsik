@@ -161,7 +161,8 @@ python packaging/freeze.py bdist_msi
 Use `bdist_dmg` on macOS and `build_exe` on Linux instead of `bdist_msi`.
 
 To release a new version, change `__version__` in `marsik/__init__.py`; the version of the
-packages is taken from there. After replacing `marsik/assets/icon.png`, run
+packages is taken from there. The release needs a `## Version <X.Y.Z> — <DD.MM.YYYY>`
+section in [CHANGELOG.md](CHANGELOG.md): it becomes the notes of the release. After replacing `marsik/assets/icon.png`, run
 `python packaging/make_icon.py` to rebuild the Windows and macOS icons.
 
 ## Translations

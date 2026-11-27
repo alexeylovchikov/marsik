@@ -3,7 +3,8 @@ name: Build
 # Tests Marsik on every push and pull request, and builds the packages for
 # the systems it works on: Windows, macOS and Linux with X11.
 # The packages are built when a version tag such as v0.1.0 is pushed, and by
-# hand from the Actions tab. For a tag they are also attached to the release.
+# hand from the Actions tab. For a tag they are also attached to the release,
+# whose notes are the section of that version in CHANGELOG.md.
 on:
   push:
     branches: [master]
@@ -117,6 +118,19 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match marsik.__version__ $version"
             exit 1
           fi
+      - name: Take the release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## Version $version — " '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no section \"## Version $version — <date>\""
+            exit 1
+          fi
+          cat notes.md
       - uses: actions/download-artifact@v4
         with:
           path: packages
@@ -125,5 +139,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Marsik ${GITHUB_REF_NAME#v}" --generate-notes
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "Marsik ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          fi
           gh release upload "$GITHUB_REF_NAME" packages/* --clobber
