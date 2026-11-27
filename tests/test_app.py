@@ -52,11 +52,17 @@ class AppTest(unittest.TestCase):
         os.unlink(self._path)
 
     def test_cat_follows_the_setting(self):
+        from marsik.cat_window import load_scales, padding_for
+
+        def window_size(size):
+            # Larger sprites need room around the cat
+            return size + 2 * padding_for(size, load_scales())
+
         self.assertIsNotNone(self.app.cat)
-        self.assertEqual(self.app.cat.width(), DEFAULTS["cat/size"])
+        self.assertEqual(self.app.cat.width(), window_size(DEFAULTS["cat/size"]))
         self.assertFalse(self.app.cat.mask().isEmpty())
         self.settings.set("cat/size", 96)
-        self.assertEqual(self.app.cat.width(), 96)
+        self.assertEqual(self.app.cat.width(), window_size(96))
         self.settings.set("cat/enabled", False)
         self.assertIsNone(self.app.cat)
         self.assertFalse(self.app._switches["cat/enabled"].isChecked())
@@ -146,7 +152,7 @@ class AppTest(unittest.TestCase):
 
 class TranslationTest(unittest.TestCase):
     EXPECTED = {
-        "ru": ["Индикатор мыши", "След указателя (зажмите Ctrl)", "Кошка", "", "Настройки", "Выход"],
+        "ru": ["Индикатор мыши", "След указателя (зажмите Ctrl)", "Кот", "", "Настройки", "Выход"],
         "de": ["Mausindikator", "Zeigerspur (Strg gedrückt halten)", "Katze", "", "Einstellungen",
                "Beenden"],
         "fr": ["Indicateur de souris", "Traînée du pointeur (maintenir Ctrl)", "Chat", "",

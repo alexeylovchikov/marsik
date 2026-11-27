@@ -185,6 +185,22 @@ in a `.ts` file, update and compile them:
 .venv/bin/pyside6-lrelease marsik/translations/marsik_ru.ts -qm marsik/translations/marsik_ru.qm
 ```
 
+## Sprite sizes
+
+The sprites of the cat were drawn at slightly different scales. Each one has a scale of its
+own in `marsik/assets/cat/scales.json`, so that the cat keeps its size when it switches
+from one sprite to another. A scaled sprite keeps its paws on the ground; the carried cat
+stays under the cursor. The scales are set with a tool for developers, which is not part of
+the application:
+
+```bash
+.venv/bin/python tools/sprite_sizer.py
+```
+
+Pick a sprite on the left, compare it with another one, next to it or on top of it, and
+change its scale with the slider or the <kbd>[</kbd> and <kbd>]</kbd> keys. **Save** writes
+the file; the application reads it at start.
+
 ## Tests
 
 ```bash
@@ -200,6 +216,7 @@ of pointer movement, clicks and holds.
 |---|---|
 | `marsik/cat_brain.py` | the cat's behaviour, with no Qt in it |
 | `marsik/cat_window.py` | the window of the cat, shaped like the sprite |
+| `tools/sprite_sizer.py` | sets the scales of the sprites; for developers |
 | `marsik/effects.py` | mouse indicator, click flashes and the trail |
 | `marsik/overlay.py` | transparent click-through windows that show them |
 | `marsik/inputs.py` | mouse buttons and Ctrl from the system, per platform |
