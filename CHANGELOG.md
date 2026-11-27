@@ -1,6 +1,14 @@
 # Changelog
 
-<!-- last-commit: c6d22d17a17a76dfa73933db71566d82e8925032 -->
+<!-- last-commit: b5bf7932c97e1371fc74edc2f99fff3bf1e825bd -->
+
+## Version 0.1.4 — 27.11.2026
+
+### New
+- The cat hunts: when the cursor stops next to it, it creeps closer, flicking its tail, and pounces on the spot as soon as the cursor moves a little. If the cursor goes far away or keeps still for too long, the cat loses interest and looks away.
+- Move the cursor slowly toward the sitting cat and it sniffs it; click the head of the sitting cat to pet it.
+- The sleeping cat flicks an ear and peeks when the cursor moves next to it, and after a long nap it stretches before running to the cursor.
+- When the cursor sharply changes direction during a chase, the cat brakes and turns around before running back.
 
 ## Version 0.1.3 — 27.11.2026
 
