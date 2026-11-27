@@ -1,6 +1,15 @@
 # Changelog
 
-<!-- last-commit: f584e3971e818b45b561bab0e17c8bc1e6cfe3c4 -->
+<!-- last-commit: c6d22d17a17a76dfa73933db71566d82e8925032 -->
+
+## Version 0.1.3 — 27.11.2026
+
+### New
+- Windows: the installer now installs Marsik for all users into Program Files, so it asks for administrator rights, and adds shortcuts to the Start menu and the desktop. Remove Marsik 0.1.2 or older before installing it: those versions were installed for one user, and the new installer does not replace them.
+- Windows: a zip with Marsik that runs without installing, next to the installer.
+
+### Fixed
+- The cat no longer grows or shrinks when it switches from one pose to another, for example from running to grooming or sulking.
 
 ## Version 0.1.2 — 27.11.2026
 
