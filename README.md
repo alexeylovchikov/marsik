@@ -72,37 +72,44 @@ Changes apply immediately and are stored by Qt: in the registry on Windows, in
 | Pointer trail | enable, while Ctrl is held or always, animation, shape, size, line thickness, duration, color |
 | Cat | enable, size, distance to the cursor |
 
-## Windows installer
+## Packages
 
-`Marsik-<version>-win64.msi` installs the application for the current user, without
-administrator rights, adds it to the Start menu and can start it when the installation
-finishes. Nothing else is needed on the computer: Python and Qt are inside. A newer
-installer replaces the installed version; remove it in **Settings → Apps** like any other
-program.
+Ready-made packages are built on GitHub for every system Marsik works on. Nothing else is
+needed on the computer: Python and Qt are inside.
 
-The installer can only be built on Windows. There are two ways:
+| System | Package | How to use it |
+|---|---|---|
+| Windows | `Marsik-<version>-win64.msi` | Installs for the current user, without administrator rights, adds Marsik to the Start menu and can start it when the installation finishes. A newer installer replaces the installed version. |
+| macOS, Apple Silicon | `Marsik-<version>-macos-arm64.dmg` | Open the image and drag Marsik to Applications. Marsik lives in the menu bar and has no icon in the Dock. Allow input monitoring when macOS asks, or clicks and <kbd>Ctrl</kbd> are not seen. |
+| Linux with X11 | `Marsik-<version>-linux-x86_64.tar.gz` | Unpack it anywhere and run `Marsik/Marsik`. The system needs the usual X11 libraries of Qt, such as `libxcb-cursor0`. |
 
-- **On GitHub.** Push a tag that matches the version in `marsik/__init__.py`, for example
-  `v1.0.0`, or start the **Windows installer** workflow by hand in the Actions tab. The
-  installer is attached to the workflow run, and for a tag also to the release.
-- **On a Windows computer** with Python 3.12:
+There is no package for Wayland, because Marsik cannot work there, and none for Intel Macs.
 
-  ```bash
-  python -m pip install -r requirements-build.txt
-  ```
+The packages are not signed. Windows SmartScreen warns about an unknown publisher, and
+macOS refuses to open the application until you allow it in **System Settings → Privacy &
+Security**. Signing needs paid certificates from Microsoft and Apple.
 
-  ```bash
-  python packaging/freeze.py bdist_msi
-  ```
+### Building them
 
-  The installer appears in `dist`.
+Push a tag that matches the version in `marsik/__init__.py`, for example `v1.0.0`, or start
+the **Build** workflow by hand in the Actions tab. The packages are attached to the workflow
+run, and for a tag also to the release. The same workflow runs the tests on all three systems.
 
-The installer is not signed, so Windows SmartScreen warns about an unknown publisher the
-first time it is started. Signing needs a code signing certificate.
+A package can only be built on its own system. To build one by hand:
+
+```bash
+python -m pip install -r requirements-build.txt
+```
+
+```bash
+python packaging/freeze.py bdist_msi
+```
+
+Use `bdist_dmg` on macOS and `build_exe` on Linux instead of `bdist_msi`.
 
 To release a new version, change `__version__` in `marsik/__init__.py`; the version of the
-installer is taken from there. After replacing `marsik/assets/icon.png`, run
-`python packaging/make_icon.py` to rebuild the Windows icon.
+packages is taken from there. After replacing `marsik/assets/icon.png`, run
+`python packaging/make_icon.py` to rebuild the Windows and macOS icons.
 
 ## Translations
 
@@ -140,7 +147,7 @@ of pointer movement, clicks and holds.
 | `marsik/settings.py` | settings, their defaults and limits |
 | `marsik/prefs.py` | the settings window |
 | `marsik/app.py` | tray icon and the timer that drives everything |
-| `packaging/freeze.py` | builds the standalone application and the Windows installer |
+| `packaging/freeze.py` | builds the standalone application and the packages |
 
 ## License
 

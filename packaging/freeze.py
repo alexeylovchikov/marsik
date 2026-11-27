@@ -2,8 +2,9 @@
 
 Run from the root of the repository, on the system the build is for:
 
-    python packaging/freeze.py build_exe    the application in build/
-    python packaging/freeze.py bdist_msi    the Windows installer in dist/
+    python packaging/freeze.py build_exe        the application in build/
+    python packaging/freeze.py bdist_msi        Windows: the installer in dist/
+    python packaging/freeze.py bdist_dmg        macOS: the disk image in build/
 """
 import os
 import sys
@@ -51,12 +52,29 @@ bdist_msi = {
     },
 }
 
+bdist_mac = {
+    "bundle_name": "Marsik",
+    "iconfile": str(PACKAGE / "assets" / "icon.icns"),
+    "plist_items": [
+        ("CFBundleIdentifier", "kz.als.marsik"),
+        ("CFBundleShortVersionString", __version__),
+        # Lives in the menu bar, without an icon in the Dock
+        ("LSUIElement", True),
+        ("NSHighResolutionCapable", True),
+    ],
+}
+
+bdist_dmg = {
+    "volume_label": "Marsik",
+    "applications_shortcut": True,
+}
+
 executable = Executable(
     script=str(ROOT / "packaging" / "launcher.py"),
     # No console window on Windows
     base="gui",
     target_name="Marsik",
-    icon=str(ICON) if sys.platform == "win32" else None,
+    icon=str(ICON) if sys.platform == "win32" else str(PACKAGE / "assets" / "icon.png"),
     shortcut_name="Marsik",
     shortcut_dir="ProgramMenuFolder",
     copyright="GPL-3.0",
@@ -67,6 +85,7 @@ setup(
     version=__version__,
     description="A mouse indicator, a pointer trail and a desktop cat in the tray",
     license="GPL-3.0-or-later",
-    options={"build_exe": build_exe, "bdist_msi": bdist_msi},
+    options={"build_exe": build_exe, "bdist_msi": bdist_msi, "bdist_mac": bdist_mac,
+             "bdist_dmg": bdist_dmg},
     executables=[executable],
 )
