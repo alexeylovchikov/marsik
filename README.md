@@ -1,23 +1,68 @@
+<div align="center">
+
+<img src="marsik/assets/icon.png" width="128" height="128" alt="The Marsik icon: the head of a ginger cat">
+
 # Marsik
 
-A small tray application that keeps the cursor easy to find: a mouse indicator that
+**A tray application that keeps the cursor easy to find**: a mouse indicator that
 highlights clicks, a pointer trail for pointing at things on the screen, and a ginger cat
-that runs after the cursor. Made for screen recordings, presentations and screen sharing.
+that runs after the cursor.<br>
+Made for screen recordings, presentations, screen sharing and large monitors.
 
-It is the cross-platform sibling of the GNOME Shell extension
+[![Build](https://github.com/alexeylovchikov/marsik/actions/workflows/build.yml/badge.svg)](https://github.com/alexeylovchikov/marsik/actions/workflows/build.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+![Platforms: Windows, macOS, Linux X11](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20X11-informational)
+![Written in Python with Qt 6](https://img.shields.io/badge/Python-Qt%206%20%28PySide6%29-3776ab?logo=python&logoColor=white)
+[![Translations: 4](https://img.shields.io/badge/translations-de%20%C2%B7%20fr%20%C2%B7%20nl%20%C2%B7%20ru-success)](#translations)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/alexeylovchikov)
+
+[Features](#features) · [Where it works](#where-it-works) · [Packages](#packages) · [Run from source](#run-from-source) · [Settings](#settings) · [Support](#support)
+
+</div>
+
+![The cat running, grooming itself, sleeping, jumping, being carried and sulking](assets/cat.png)
+
+Marsik is the cross-platform sibling of the GNOME Shell extension
 [Eye and Mouse Extended](https://github.com/alexeylovchikov/eye-extended-shell-extension),
-without the eye in the panel. Written in Python with Qt 6 (PySide6).
+without the eye in the panel.
 
 ## Features
 
-- **Mouse indicator.** One of 19 shapes follows the cursor and changes color on left, middle
-  and right clicks; every click also shows a short flash.
-- **Pointer trail.** While <kbd>Ctrl</kbd> is held, or all the time: a smooth fading line,
-  water ripples, a comet tail or sparkles.
-- **Cat.** Runs after the cursor, sits down next to it, grooms itself and falls asleep.
-  Click it for a reaction, hold the left button to pick it up and throw it, shake the cursor
-  next to it to scare it away.
-- **Tray menu** with a switch for each of the three, the settings window and Quit.
+### Mouse indicator
+
+One of 19 shapes follows the cursor and changes color on left, middle and right clicks,
+so viewers can see what you click; every click also shows a short flash.
+Size, opacity and the color of each button are adjustable.
+
+### Pointer trail
+
+Hold <kbd>Ctrl</kbd> and move the mouse to point at something on the screen.
+The trail can also be shown all the time, without <kbd>Ctrl</kbd>.
+
+| Animation | What it does |
+|---|---|
+| Pointer line | A smooth line follows the cursor and fades away, like a laser pointer |
+| Water ripples | Rings spread out behind the cursor, like a finger moving through water |
+| Comet tail | A tail of dots that shrink and disappear |
+| Sparkles | Pieces scatter around the cursor and shrink |
+
+![The mouse indicator with a click flash and the four trail animations, plain and with shapes](assets/effects.png)
+
+### Cat
+
+A ginger cat lives on the desktop.
+
+- It runs after the cursor in twelve directions, sits down next to it, grooms itself and falls asleep.
+- Click the cat and it swipes a paw, tumbles, rolls over or jumps.
+- Hold the left button on the cat to pick it up by the scruff, carry it and throw it.
+- Shake the cursor next to the cat, or throw it, and it runs away, sulks and avoids the cursor for a minute.
+
+The window of the cat has the shape of the cat, so clicks next to it reach whatever is underneath.
+
+### Tray menu
+
+A cat icon in the tray has a switch for each of the three, the settings window and Quit.
+A right click on the cat opens the same menu.
 
 ## Where it works
 
@@ -34,7 +79,7 @@ XWayland and then only sees the pointer over X11 windows, and <kbd>Ctrl</kbd> on
 an X11 window has the keyboard focus. On GNOME use the shell extension instead: it does
 the same from inside the shell.
 
-## Run
+## Run from source
 
 1. Create an environment and install the only dependency:
 
@@ -148,6 +193,11 @@ of pointer movement, clicks and holds.
 | `marsik/prefs.py` | the settings window |
 | `marsik/app.py` | tray icon and the timer that drives everything |
 | `packaging/freeze.py` | builds the standalone application and the packages |
+
+## Support
+
+If Marsik is useful to you, you can support its development on
+[Ko-fi](https://ko-fi.com/alexeylovchikov). The same link is at the bottom of the settings window.
 
 ## License
 
