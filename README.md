@@ -142,7 +142,7 @@ Security**. Signing needs paid certificates from Microsoft and Apple.
 
 ### Building them
 
-Push a tag that matches the version in `marsik/__init__.py`, for example `v1.0.0`, or start
+Push a tag that matches the version in `marsik/__init__.py`, for example `v0.1.0`, or start
 the **Build** workflow by hand in the Actions tab. The packages are attached to the workflow
 run, and for a tag also to the release. The same workflow runs the tests on all three
 systems on every push and pull request.

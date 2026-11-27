@@ -2,7 +2,7 @@ name: Build
 
 # Tests Marsik on every push and pull request, and builds the packages for
 # the systems it works on: Windows, macOS and Linux with X11.
-# The packages are built when a version tag such as v1.0.0 is pushed, and by
+# The packages are built when a version tag such as v0.1.0 is pushed, and by
 # hand from the Actions tab. For a tag they are also attached to the release.
 on:
   push:
