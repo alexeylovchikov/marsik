@@ -11,7 +11,8 @@ WAYLAND_NOTE = """marsik: this is a Wayland session.
 Wayland does not let applications see the pointer and the mouse buttons over
 other windows, or place windows freely. The application runs through XWayland
 instead, where it only sees the pointer over X11 windows. On GNOME use the
-Eye and Mouse Extended shell extension: it does the same from inside the shell."""
+Eye and Mouse Extended shell extension, which does the same from inside the
+shell: https://extensions.gnome.org/extension/3139/eye-extended/"""
 
 
 def install_translations(application, locale=None):

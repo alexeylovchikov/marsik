@@ -26,6 +26,11 @@ Marsik is the cross-platform sibling of the GNOME Shell extension
 [Eye and Mouse Extended](https://github.com/alexeylovchikov/eye-extended-shell-extension),
 without the eye in the panel.
 
+> **On GNOME, use the extension instead:**
+> [Eye and Mouse Extended on extensions.gnome.org](https://extensions.gnome.org/extension/3139/eye-extended/).
+> It has the same mouse indicator, pointer trail and cat, and works on Wayland, where
+> Marsik cannot.
+
 ## Features
 
 ### Mouse indicator
@@ -71,12 +76,13 @@ A right click on the cat opens the same menu.
 | Linux, X11 | Works. Checked through XWayland with injected input: clicks pass through the overlay, all three buttons and <kbd>Ctrl</kbd> are seen, the cat can be clicked, carried and thrown. A native X11 session has not been tried yet. |
 | Windows | The package is built and the automated tests pass on Windows, but nobody has tried it on a real desktop yet. |
 | macOS | The package is built and the automated tests pass on macOS, but nobody has tried it on a real desktop yet. It needs the permission for input monitoring. |
-| Linux, Wayland | Does not work. See below. |
+| Linux, Wayland | Does not work. See below. On GNOME, install [Eye and Mouse Extended](https://extensions.gnome.org/extension/3139/eye-extended/) instead. |
 
 Wayland does not let an application see the pointer and the mouse buttons over other
 windows, or place a window wherever it wants. In a Wayland session Marsik starts through
 XWayland and then only sees the pointer over X11 windows, and <kbd>Ctrl</kbd> only while
-an X11 window has the keyboard focus. On GNOME use the shell extension instead: it does
+an X11 window has the keyboard focus. On GNOME use the
+[Eye and Mouse Extended](https://extensions.gnome.org/extension/3139/eye-extended/) extension instead: it does
 the same from inside the shell.
 
 ## Run from source
