@@ -23,10 +23,27 @@ REACTIONS = {
     "jump": (0.09, 0.10, 0.13, 0.09, 0.15, 0.09, 0.12, 0.13),
 }
 
+# Ambient animations use their own timing; click reactions stay separate.
+AMBIENT_DURATIONS = {
+    "sniff": (0.12, 0.14, 0.12, 0.12, 0.13, 0.16),
+    "sleep-ear": (0.12, 0.09, 0.18, 0.13, 0.14),
+    "stretch": (0.13, 0.13, 0.13, 0.15, 0.15, 0.15, 0.16, 0.22, 0.15, 0.13, 0.12, 0.14),
+    "turn": (0.08, 0.08, 0.08, 0.075, 0.075, 0.075, 0.08, 0.08),
+    "look-away": (0.12, 0.12, 0.12, 0.45, 0.16, 0.12, 0.15),
+    "happy-pet": (0.15, 0.15, 0.13, 0.18, 0.18, 0.18, 0.16, 0.22),
+}
+HUNT_STALK_SECONDS = 0.44
+HUNT_WAIT_SECONDS = 1.4
+POUNCE_DURATIONS = (0.075, 0.075, 0.09, 0.09, 0.08, 0.10, 0.15)
+HUNT_PAUSE = 0.75
+AMBIENT_COOLDOWN = 6.0
+
 # Number of frames of every sprite
 SPRITES = {"groom": 8, "sleep": 2, "sad": 2, "held": 2, "pet": 8}
 SPRITES.update({name: 4 for _, name in DIRECTIONS})
 SPRITES.update({name: len(frames) for name, frames in REACTIONS.items()})
+SPRITES.update({name: len(frames) for name, frames in AMBIENT_DURATIONS.items()})
+SPRITES["hunt"] = 14
 
 # The cat was drawn for this size; distances below are given for it
 BASE_SIZE = 128
@@ -88,7 +105,8 @@ class CatBrain:
     choice        picks one item of a list, replaceable in tests
     """
 
-    def __init__(self, size, x, y, bounds_at, stop_distance=None, choice=_random.choice):
+    def __init__(self, size, x, y, bounds_at, stop_distance=None, choice=_random.choice,
+                 *, ambient_animations=True):
         # All distances and speeds grow with the cat
         self._k = size / BASE_SIZE
         self._stop_distance = STOP_DISTANCE * self._k if stop_distance is None else stop_distance
@@ -121,10 +139,24 @@ class CatBrain:
         self._throw_time = 0.0
         self._throw_floor = 0.0
         self._reset_shake(None)
+        self._ambient_enabled = ambient_animations
+        self._ambient_time = 0.0
+        self._ambient_mirror = False
+        self._ambient_cooldown = 0.0
+        self._ear_cooldown = 0.0
+        self._cursor_sample = None
+        self._still_time = 0.0
+        self._sniff_approach = 0.0
+        self._run_time = 0.0
+        self._hunt_cursor = (x, y)
+        self._pounce_origin = (x, y)
+        self._pounce_target = (x, y)
 
     @property
     def mirrored(self):
         """Grooming and sleeping are drawn facing right."""
+        if self.state in AMBIENT_DURATIONS or self.state in ("hunt", "pounce"):
+            return self._ambient_mirror
         return self.state in ("groom", "sleep") and self._facing_left
 
     def _show(self, sprite, frame):
@@ -230,6 +262,134 @@ class CatBrain:
         else:
             self._show("tumble", 6 + int(self._throw_time >= 0.24))
 
+    def _start_ambient(self, name, mirrored=None):
+        self.state = name
+        self._ambient_time = 0.0
+        self._ambient_mirror = self._facing_left if mirrored is None else mirrored
+        self._show(name, 0)
+
+    def _move_toward(self, cursor, step, separation=0):
+        dx, dy = cursor[0] - self.x, cursor[1] - self.y
+        distance = math.hypot(dx, dy)
+        step = min(step, distance - separation)
+        if step > 0:
+            left, top, right, bottom = self._bounds_at(self.x, self.y)
+            self.x = _clamp(self.x + dx * step / distance, left, right)
+            self.y = _clamp(self.y + dy * step / distance, top, bottom)
+
+    def _tick_ambient(self, dt, cursor):
+        if self.state == "hunt":
+            self._ambient_time += dt
+            movement = math.dist(cursor, self._hunt_cursor)
+            if movement >= 11 * self._k:
+                if movement > 120 * self._k or math.dist(cursor, (self.x, self.y)) > 190 * self._k:
+                    self._start_ambient("look-away", self._ambient_mirror)
+                else:
+                    self.state = "pounce"
+                    self._ambient_time = 0.0
+                    self._pounce_origin = (self.x, self.y)
+                    self._pounce_target = self._hunt_cursor
+                    self._show("hunt", 7)
+                return True
+            if self._ambient_time < HUNT_STALK_SECONDS:
+                self._move_toward(self._hunt_cursor, 46 * self._k * dt, 26 * self._k)
+                frame = min(3, int(self._ambient_time / HUNT_STALK_SECONDS * 4))
+            elif self._ambient_time < HUNT_STALK_SECONDS + HUNT_WAIT_SECONDS:
+                frame = 4 + int((self._ambient_time - HUNT_STALK_SECONDS) * 8) % 3
+            else:
+                self._start_ambient("look-away", self._ambient_mirror)
+                return True
+            self._show("hunt", frame)
+            return True
+
+        if self.state == "pounce":
+            self._ambient_time += dt
+            remaining = self._ambient_time
+            for index, duration in enumerate(POUNCE_DURATIONS):
+                if remaining < duration:
+                    progress = _clamp((self._ambient_time - 0.075) / 0.335, 0, 1)
+                    x, y = self._pounce_origin
+                    tx, ty = self._pounce_target
+                    left, top, right, bottom = self._bounds_at(x, y)
+                    self.x = _clamp(x + (tx - x) * progress, left, right)
+                    self.y = _clamp(y + (ty - y) * progress - 22 * self._k * 4 * progress * (1-progress), top, bottom)
+                    self._show("hunt", 7 + index)
+                    return True
+                remaining -= duration
+            self._start_ambient("look-away", self._ambient_mirror)
+            return True
+
+        name = self.state
+        if name not in AMBIENT_DURATIONS:
+            return False
+        self._ambient_time += dt
+        remaining = self._ambient_time
+        for index, duration in enumerate(AMBIENT_DURATIONS[name]):
+            if remaining < duration:
+                self._show(name, index)
+                return True
+            remaining -= duration
+        if name == "sleep-ear":
+            self.state = "sleep"
+            self._show("sleep", 0)
+        elif name in ("turn", "stretch"):
+            self.state = "run"
+            self._run_time = 0.0
+        else:
+            self.state = "groom"
+            self._rest_time = 0.0
+            self._ambient_cooldown = AMBIENT_COOLDOWN
+            self._show("groom", 0)
+        return False
+
+    def _ambient_event(self, dt, cursor, dx, dy, distance):
+        self._ambient_cooldown = max(0.0, self._ambient_cooldown - dt)
+        self._ear_cooldown = max(0.0, self._ear_cooldown - dt)
+        previous = self._cursor_sample
+        self._cursor_sample = cursor
+        speed = math.dist(previous, cursor) / dt if previous is not None and dt > 0 else 0.0
+        self._still_time = self._still_time + dt if speed <= 5 * self._k else 0.0
+        if self._tick_ambient(dt, cursor):
+            return True
+
+        if self.state == "sleep":
+            wake = self._stop_distance + WAKE_MARGIN * self._k
+            asleep = self._rest_time - SPRITES["groom"] * GROOM_LOOPS / GROOM_FPS
+            if distance > wake and asleep >= 10:
+                self._start_ambient("stretch", dx < 0)
+                return True
+            if distance <= wake and 20 * self._k <= speed and self._ear_cooldown == 0:
+                self._ear_cooldown = 4.0
+                self._start_ambient("sleep-ear")
+                return True
+
+        if self.state == "groom" and self._ambient_cooldown == 0:
+            previous_distance = math.dist(previous, (self.x, self.y)) if previous is not None else distance
+            if 8 * self._k <= speed <= 105 * self._k and distance < previous_distance and distance < self._stop_distance + 18 * self._k:
+                self._sniff_approach += dt
+                if self._sniff_approach >= 0.18:
+                    self._sniff_approach = 0.0
+                    self._start_ambient("sniff", dx < 0)
+                    return True
+            else:
+                self._sniff_approach = 0.0
+            if self._still_time >= HUNT_PAUSE and 24 * self._k <= distance <= self._stop_distance + 14 * self._k:
+                self._hunt_cursor = cursor
+                self._start_ambient("hunt", dx < 0)
+                return True
+
+        if self.state == "run":
+            self._run_time += dt
+            heading = next(angle for angle, name in DIRECTIONS if name == self._direction)
+            target = math.degrees(math.atan2(dy, dx))
+            if (self._run_time >= 0.17 and distance > self._stop_distance + 25 * self._k
+                    and _angle_difference(heading, target) >= 130):
+                self._start_ambient("turn", self._facing_left)
+                return True
+        else:
+            self._run_time = 0.0
+        return False
+
     def tick(self, dt, cursor):
         """Advances the cat by dt seconds; cursor is (x, y)."""
         dt = min(dt, MAX_STEP)
@@ -291,6 +451,9 @@ class CatBrain:
                 return
             self.state = "run"
 
+        if self._ambient_enabled and self._ambient_event(dt, cursor, dx, dy, distance):
+            return
+
         stop_distance = self._stop_distance
         if self.state != "run" and distance > stop_distance + WAKE_MARGIN * self._k:
             self.state = "run"
@@ -326,7 +489,7 @@ class CatBrain:
 
     def press(self, cursor):
         """The left mouse button went down on the cat."""
-        if self.state in ("thrown", "landed", "pet"):
+        if self.state in ("thrown", "landed", "pet", "happy-pet"):
             return
         self.pressing = True
         self._press_time = 0.0
@@ -364,6 +527,11 @@ class CatBrain:
                 self._escape_angle = None
                 self._reset_shake(None)
                 self._show("pet", 0)
+            return
+        if (self._ambient_enabled and self.state in ("groom", "sniff", "look-away")
+                and abs(cursor[0] - self.x) < 34 * self._k
+                and cursor[1] < self.y - 3 * self._k):
+            self._start_ambient("happy-pet")
             return
         # A short click starts a reaction
         if self.state == "reaction" and self._reaction_time < sum(REACTIONS[self._reaction]):

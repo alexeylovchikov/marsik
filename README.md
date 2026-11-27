@@ -62,6 +62,10 @@ A ginger cat lives on the desktop.
 - Hold the left button on the cat to pick it up by the scruff, carry it and throw it.
 - Shake the cursor next to the cat, or throw it, and it runs away, sulks and avoids the cursor for a minute.
 - Click the sulking cat while it sits with a sad face to pet it: it forgives you and comes back to the cursor.
+- Let the cursor pause near the cat and it may stalk it, flicking its tail. A short pointer movement triggers a pounce at the last spot; losing interest makes the cat look away.
+- Slowly move the cursor toward the sitting cat and it sniffs. Click the head of a sitting, content cat to pet it.
+- Move the pointer near the sleeping cat and it flicks an ear and peeks. Waking it after a long nap makes it stretch and yawn.
+- A sharp change of direction during a chase makes the cat brake and turn before running back.
 
 The window of the cat has the shape of the cat, so clicks next to it reach whatever is underneath.
 

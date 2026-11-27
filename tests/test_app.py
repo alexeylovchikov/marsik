@@ -74,6 +74,8 @@ class AppTest(unittest.TestCase):
         self.inputs.state = state(start + 300, cat._brain.y)
         for _ in range(200):
             cat.tick(0.016, self.inputs.state.x, self.inputs.state.y)
+            if cat._brain.state == "groom":
+                break
         self.assertEqual(cat._brain.state, "groom")
         self.assertAlmostEqual(self.inputs.state.x - cat._brain.x, 100, places=3)
         self.assertEqual(cat.x(), round(cat._brain.x - cat.width() / 2))

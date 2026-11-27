@@ -22,7 +22,8 @@ class ReplayTest(unittest.TestCase):
         reference = data["reference"]
         bounds = tuple(reference["bounds"])
         cat = CatBrain(reference["size"], *reference["start"], bounds_at=lambda x, y: bounds,
-                       stop_distance=reference["stop"], choice=lambda items: items[0])
+                       stop_distance=reference["stop"], choice=lambda items: items[0],
+                       ambient_animations=False)
 
         states = set()
         for index, ((x, y, action), expected) in enumerate(zip(data["steps"], reference["rows"])):
