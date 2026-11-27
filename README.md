@@ -61,6 +61,7 @@ A ginger cat lives on the desktop.
 - Click the cat and it swipes a paw, tumbles, rolls over or jumps.
 - Hold the left button on the cat to pick it up by the scruff, carry it and throw it.
 - Shake the cursor next to the cat, or throw it, and it runs away, sulks and avoids the cursor for a minute.
+- Click the sulking cat while it sits with a sad face to pet it: it forgives you and comes back to the cursor.
 
 The window of the cat has the shape of the cat, so clicks next to it reach whatever is underneath.
 

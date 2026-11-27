@@ -24,7 +24,7 @@ REACTIONS = {
 }
 
 # Number of frames of every sprite
-SPRITES = {"groom": 8, "sleep": 2, "sad": 2, "held": 2}
+SPRITES = {"groom": 8, "sleep": 2, "sad": 2, "held": 2, "pet": 8}
 SPRITES.update({name: 4 for _, name in DIRECTIONS})
 SPRITES.update({name: len(frames) for name, frames in REACTIONS.items()})
 
@@ -45,6 +45,9 @@ SHAKE_WINDOW = 1.1
 SHAKE_STROKES = 4
 FLEE_SECONDS = 0.65
 SAD_SECONDS = 2.5
+PET_FRAME_SECONDS = 0.18
+# Frames 2-4 of the petting play twice: the hand strokes the cat again
+PET_FRAME_ORDER = (0, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7)
 AVOID_SECONDS = 60
 AVOID_DISTANCE = 175
 FLEE_SPEED = 440
@@ -106,6 +109,7 @@ class CatBrain:
         self._reaction_time = 0.0
         self._last_reaction = ""
         self._avoid_time = 0.0
+        self._pet_time = 0.0
         self._escape_angle = None
         self._last_escape_angle = None
         self.pressing = False
@@ -241,6 +245,13 @@ class CatBrain:
         if self.state in ("thrown", "landed"):
             self._update_throw(dt)
             return
+        if self.state == "pet":
+            self._pet_time += dt
+            frame = int(self._pet_time / PET_FRAME_SECONDS)
+            if frame < len(PET_FRAME_ORDER):
+                self._show("pet", PET_FRAME_ORDER[frame])
+                return
+            self.state = "run"
 
         dx = cursor[0] - self.x
         dy = cursor[1] - self.y
@@ -315,7 +326,7 @@ class CatBrain:
 
     def press(self, cursor):
         """The left mouse button went down on the cat."""
-        if self.state in ("thrown", "landed"):
+        if self.state in ("thrown", "landed", "pet"):
             return
         self.pressing = True
         self._press_time = 0.0
@@ -344,9 +355,17 @@ class CatBrain:
             self._show("tumble", 4)
             return
 
-        # A short click starts a reaction
         if self.state == "avoid":
+            # Stroking the sad cat makes up with it; a fleeing cat ignores the click
+            if self.sprite == "sad":
+                self.state = "pet"
+                self._pet_time = 0.0
+                self._avoid_time = 0.0
+                self._escape_angle = None
+                self._reset_shake(None)
+                self._show("pet", 0)
             return
+        # A short click starts a reaction
         if self.state == "reaction" and self._reaction_time < sum(REACTIONS[self._reaction]):
             return
         self._reaction = self._choice([name for name in REACTIONS if name != self._last_reaction])
