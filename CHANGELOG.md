@@ -1,6 +1,11 @@
 # Changelog
 
-<!-- last-commit: 6484d313fba119493dde96f6e4a919755f82a769 -->
+<!-- last-commit: f584e3971e818b45b561bab0e17c8bc1e6cfe3c4 -->
+
+## Version 0.1.2 — 27.11.2026
+
+### New
+- **Start at login**: a switch under the tabs of the settings window starts Marsik when you log in, on Windows, macOS and Linux. **Reset to defaults** leaves it as it is.
 
 ## Version 0.1.1 — 27.11.2026
 
