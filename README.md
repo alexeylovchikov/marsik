@@ -138,7 +138,8 @@ Security**. Signing needs paid certificates from Microsoft and Apple.
 
 Push a tag that matches the version in `marsik/__init__.py`, for example `v1.0.0`, or start
 the **Build** workflow by hand in the Actions tab. The packages are attached to the workflow
-run, and for a tag also to the release. The same workflow runs the tests on all three systems.
+run, and for a tag also to the release. The same workflow runs the tests on all three
+systems on every push and pull request.
 
 A package can only be built on its own system. To build one by hand:
 
