@@ -69,7 +69,9 @@ class LinuxTest(unittest.TestCase):
         self.assertTrue(self.entry.is_enabled())
         path = Path(self.folder.name) / "autostart" / "marsik.desktop"
         self.assertEqual(_desktop_exec(path), COMMAND)
-        self.assertIn(f"Path={SOURCE_ROOT}", path.read_text(encoding="utf-8"))
+        # Backslashes are escaped in a desktop entry; they only show up when this runs on Windows
+        escaped_root = str(SOURCE_ROOT).replace("\\", "\\\\")
+        self.assertIn(f"Path={escaped_root}\n", path.read_text(encoding="utf-8"))
 
         self.entry.set_enabled(False)
         self.assertFalse(path.exists())

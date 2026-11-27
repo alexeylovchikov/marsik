@@ -9,7 +9,7 @@ import os
 import plistlib
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 NAME = "Marsik"
 LABEL = "kz.als.marsik"
@@ -23,8 +23,8 @@ def launch_command(frozen=None, executable=None, platform=sys.platform):
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     executable = executable or sys.executable
     if frozen:
-        app = next((parent for parent in Path(executable).parents if parent.suffix == ".app"),
-                   None)
+        app = next((parent for parent in PurePosixPath(executable).parents
+                    if parent.suffix == ".app"), None)
         if platform == "darwin" and app:
             # Through Launch Services, as if opened from the Finder
             return ["/usr/bin/open", "-a", str(app)]
