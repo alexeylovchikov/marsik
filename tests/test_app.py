@@ -175,6 +175,7 @@ class TranslationTest(unittest.TestCase):
                                 "Animation that follows the mouse"):
                     self.assertNotIn(english, texts, language)
                 self.assertFalse(any("Support the project" in text for text in texts), language)
+                self.assertNotEqual(app.prefs.start_at_login.text(), "Start at login", language)
                 app.prefs.close()
             finally:
                 app.shutdown()

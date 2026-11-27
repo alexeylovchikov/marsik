@@ -118,6 +118,11 @@ Changes apply immediately and are stored by Qt: in the registry on Windows, in
 `~/Library/Preferences` on macOS and in `~/.config/Marsik/Marsik.conf` on Linux.
 **Reset to defaults** in the settings window returns everything to the initial values.
 
+**Start at login** under the tabs starts Marsik when you log in. The system keeps this
+switch, and **Reset to defaults** does not touch it: it is an entry in
+`~/.config/autostart` on Linux, a value under the `Run` key of the registry on Windows and a
+launch agent in `~/Library/LaunchAgents` on macOS.
+
 | Tab | Settings |
 |---|---|
 | Mouse indicator | enable, show the shape, shape 1–19, size, opacity, color, highlight of each button, click colors |
@@ -200,6 +205,7 @@ of pointer movement, clicks and holds.
 | `marsik/inputs.py` | mouse buttons and Ctrl from the system, per platform |
 | `marsik/settings.py` | settings, their defaults and limits |
 | `marsik/prefs.py` | the settings window |
+| `marsik/autostart.py` | start at login, per platform |
 | `marsik/app.py` | tray icon and the timer that drives everything |
 | `packaging/freeze.py` | builds the standalone application and the packages |
 

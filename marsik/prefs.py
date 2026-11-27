@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QGridLayout, QGroupBox, QHBoxLayout,
     QLabel, QMessageBox, QPushButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
+from .autostart import autostart as system_autostart
 from .settings import LIMITS
 
 KOFI_URL = "https://ko-fi.com/alexeylovchikov"
@@ -137,9 +138,12 @@ class Page(QWidget):
 
 
 class PrefsWindow(QWidget):
-    def __init__(self, settings):
+    """autostart: the autostart of the system; by default the real one."""
+
+    def __init__(self, settings, autostart=None):
         super().__init__()
         self._settings = settings
+        self._autostart = system_autostart() if autostart is None else autostart
         self.setWindowTitle(self.tr("Marsik settings"))
         self.setMinimumWidth(520)
 
@@ -164,10 +168,34 @@ class PrefsWindow(QWidget):
 
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
+        # Kept by the system, so it is not on a tab and Reset to defaults leaves it alone
+        self.start_at_login = QCheckBox(self.tr("Start at login"))
+        if self._autostart:
+            self._sync_start_at_login()
+            self.start_at_login.toggled.connect(self._set_start_at_login)
+            layout.addWidget(self.start_at_login)
         layout.addLayout(footer)
 
         settings.changed.connect(self._on_changed)
         self._sync_trail_shape()
+
+    def _sync_start_at_login(self):
+        self.start_at_login.blockSignals(True)
+        self.start_at_login.setChecked(self._autostart.is_enabled())
+        self.start_at_login.blockSignals(False)
+
+    def _set_start_at_login(self, enabled):
+        try:
+            self._autostart.set_enabled(enabled)
+        except OSError as error:
+            QMessageBox.warning(self, self.tr("Start at login"), str(error))
+        self._sync_start_at_login()
+
+    def showEvent(self, event):
+        # The entry may have been changed outside Marsik
+        if self._autostart:
+            self._sync_start_at_login()
+        super().showEvent(event)
 
     def _on_changed(self, key):
         for page in self._pages:
