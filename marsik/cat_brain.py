@@ -25,12 +25,16 @@ REACTIONS = {
 
 # Ambient animations use their own timing; click reactions stay separate.
 AMBIENT_DURATIONS = {
-    "sniff": (0.12, 0.14, 0.12, 0.12, 0.13, 0.16),
     "sleep-ear": (0.12, 0.09, 0.18, 0.13, 0.14),
     "stretch": (0.13, 0.13, 0.13, 0.15, 0.15, 0.15, 0.16, 0.22, 0.15, 0.13, 0.12, 0.14),
     "turn": (0.08, 0.08, 0.08, 0.075, 0.075, 0.075, 0.08, 0.08),
-    "look-away": (0.12, 0.12, 0.12, 0.45, 0.16, 0.12, 0.15),
     "happy-pet": (0.15, 0.15, 0.13, 0.18, 0.18, 0.18, 0.16, 0.22),
+}
+# Drawn but not played: the cat does not use them. They stay among the sprites,
+# so that their files are checked and their scales can still be set.
+UNUSED_DURATIONS = {
+    "sniff": (0.12, 0.14, 0.12, 0.12, 0.13, 0.16),
+    "look-away": (0.12, 0.12, 0.12, 0.45, 0.16, 0.12, 0.15),
 }
 HUNT_STALK_SECONDS = 0.44
 HUNT_WAIT_SECONDS = 1.4
@@ -43,6 +47,7 @@ SPRITES = {"groom": 8, "sleep": 2, "sad": 2, "held": 2, "pet": 8}
 SPRITES.update({name: 4 for _, name in DIRECTIONS})
 SPRITES.update({name: len(frames) for name, frames in REACTIONS.items()})
 SPRITES.update({name: len(frames) for name, frames in AMBIENT_DURATIONS.items()})
+SPRITES.update({name: len(frames) for name, frames in UNUSED_DURATIONS.items()})
 SPRITES["hunt"] = 14
 
 # The cat was drawn for this size; distances below are given for it
@@ -146,7 +151,6 @@ class CatBrain:
         self._ear_cooldown = 0.0
         self._cursor_sample = None
         self._still_time = 0.0
-        self._sniff_approach = 0.0
         self._run_time = 0.0
         self._hunt_cursor = (x, y)
         self._pounce_origin = (x, y)
@@ -283,7 +287,9 @@ class CatBrain:
             movement = math.dist(cursor, self._hunt_cursor)
             if movement >= 11 * self._k:
                 if movement > 120 * self._k or math.dist(cursor, (self.x, self.y)) > 190 * self._k:
-                    self._start_ambient("look-away", self._ambient_mirror)
+                    # Lost interest
+                    self._end_ambient()
+                    return False
                 else:
                     self.state = "pounce"
                     self._ambient_time = 0.0
@@ -297,8 +303,9 @@ class CatBrain:
             elif self._ambient_time < HUNT_STALK_SECONDS + HUNT_WAIT_SECONDS:
                 frame = 4 + int((self._ambient_time - HUNT_STALK_SECONDS) * 8) % 3
             else:
-                self._start_ambient("look-away", self._ambient_mirror)
-                return True
+                # Waited in vain
+                self._end_ambient()
+                return False
             self._show("hunt", frame)
             return True
 
@@ -316,8 +323,8 @@ class CatBrain:
                     self._show("hunt", 7 + index)
                     return True
                 remaining -= duration
-            self._start_ambient("look-away", self._ambient_mirror)
-            return True
+            self._end_ambient()
+            return False
 
         name = self.state
         if name not in AMBIENT_DURATIONS:
@@ -336,11 +343,15 @@ class CatBrain:
             self.state = "run"
             self._run_time = 0.0
         else:
-            self.state = "groom"
-            self._rest_time = 0.0
-            self._ambient_cooldown = AMBIENT_COOLDOWN
-            self._show("groom", 0)
+            self._end_ambient()
         return False
+
+    def _end_ambient(self):
+        """Back to grooming, with a pause before the next ambient animation."""
+        self.state = "groom"
+        self._rest_time = 0.0
+        self._ambient_cooldown = AMBIENT_COOLDOWN
+        self._show("groom", 0)
 
     def _ambient_event(self, dt, cursor, dx, dy, distance):
         self._ambient_cooldown = max(0.0, self._ambient_cooldown - dt)
@@ -364,15 +375,6 @@ class CatBrain:
                 return True
 
         if self.state == "groom" and self._ambient_cooldown == 0:
-            previous_distance = math.dist(previous, (self.x, self.y)) if previous is not None else distance
-            if 8 * self._k <= speed <= 105 * self._k and distance < previous_distance and distance < self._stop_distance + 18 * self._k:
-                self._sniff_approach += dt
-                if self._sniff_approach >= 0.18:
-                    self._sniff_approach = 0.0
-                    self._start_ambient("sniff", dx < 0)
-                    return True
-            else:
-                self._sniff_approach = 0.0
             if self._still_time >= HUNT_PAUSE and 24 * self._k <= distance <= self._stop_distance + 14 * self._k:
                 self._hunt_cursor = cursor
                 self._start_ambient("hunt", dx < 0)
@@ -528,7 +530,7 @@ class CatBrain:
                 self._reset_shake(None)
                 self._show("pet", 0)
             return
-        if (self._ambient_enabled and self.state in ("groom", "sniff", "look-away")
+        if (self._ambient_enabled and self.state == "groom"
                 and abs(cursor[0] - self.x) < 34 * self._k
                 and cursor[1] < self.y - 3 * self._k):
             self._start_ambient("happy-pet")

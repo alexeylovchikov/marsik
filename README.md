@@ -62,8 +62,8 @@ A ginger cat lives on the desktop.
 - Hold the left button on the cat to pick it up by the scruff, carry it and throw it.
 - Shake the cursor next to the cat, or throw it, and it runs away, sulks and avoids the cursor for a minute.
 - Click the sulking cat while it sits with a sad face to pet it: it forgives you and comes back to the cursor.
-- Let the cursor pause near the cat and it may stalk it, flicking its tail. A short pointer movement triggers a pounce at the last spot; losing interest makes the cat look away.
-- Slowly move the cursor toward the sitting cat and it sniffs. Click the head of a sitting, content cat to pet it.
+- Let the cursor pause near the cat and it may stalk it, flicking its tail. A short pointer movement triggers a pounce at the last spot.
+- Click the head of a sitting, content cat to pet it.
 - Move the pointer near the sleeping cat and it flicks an ear and peeks. Waking it after a long nap makes it stretch and yawn.
 - A sharp change of direction during a chase makes the cat brake and turn before running back.
 
@@ -91,6 +91,15 @@ an X11 window has the keyboard focus. On GNOME use the
 the same from inside the shell.
 
 ## Run from source
+
+On Linux and macOS, `./marsik.sh` does both steps below: on the first start it creates
+`.venv` and installs PySide6, then it starts Marsik.
+
+```bash
+./marsik.sh
+```
+
+By hand:
 
 1. Create an environment and install the only dependency:
 
@@ -208,8 +217,11 @@ stays under the cursor. The scales are set with a tool for developers, which is 
 the application:
 
 ```bash
-.venv/bin/python tools/sprite_sizer.py
+./sprite-sizer.sh
 ```
+
+The script sets up `.venv` on the first start, like `./marsik.sh`; it is the same as
+`.venv/bin/python tools/sprite_sizer.py`.
 
 Pick a sprite on the left, compare it with another one, next to it or on top of it, and
 change its scale with the slider or the <kbd>[</kbd> and <kbd>]</kbd> keys. **Save** writes
