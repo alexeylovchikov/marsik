@@ -27,7 +27,7 @@ REACTIONS = {
 AMBIENT_DURATIONS = {
     "sleep-ear": (0.12, 0.09, 0.18, 0.13, 0.14),
     "stretch": (0.13, 0.13, 0.13, 0.15, 0.15, 0.15, 0.16, 0.22, 0.15, 0.13, 0.12, 0.14),
-    "turn": (0.08, 0.08, 0.08, 0.075, 0.075, 0.075, 0.08, 0.08),
+    "turn": (0.055,) * 8,
     "happy-pet": (0.15, 0.15, 0.13, 0.18, 0.18, 0.18, 0.16, 0.22),
 }
 HUNT_STALK_SECONDS = 0.44
@@ -149,6 +149,8 @@ class CatBrain:
         self._cursor_sample = None
         self._still_time = 0.0
         self._run_time = 0.0
+        self._turn_heading = None
+        self._turn_grace = 0.0
         self._hunt_cursor = (x, y)
         self._pounce_origin = (x, y)
         self._pounce_target = (x, y)
@@ -341,6 +343,8 @@ class CatBrain:
         elif name in ("turn", "stretch"):
             self.state = "run"
             self._run_time = 0.0
+            self._turn_heading = None
+            self._turn_grace = 0.0
         else:
             self._end_ambient()
         return False
@@ -379,16 +383,28 @@ class CatBrain:
                 self._start_ambient("hunt", dx < 0)
                 return True
 
-        if self.state == "run":
-            self._run_time += dt
-            heading = next(angle for angle, name in DIRECTIONS if name == self._direction)
+        if self.state == "run" or (self.state == "groom" and self._turn_grace > 0):
             target = math.degrees(math.atan2(dy, dx))
-            if (self._run_time >= 0.17 and distance > self._stop_distance + 25 * self._k
-                    and _angle_difference(heading, target) >= 130):
-                self._start_ambient("turn", self._facing_left)
+            if self._turn_heading is None:
+                self._turn_heading = target
+            heading = self._turn_heading
+            if (self._run_time >= 0.10 and distance > self._stop_distance + 8 * self._k
+                    and _angle_difference(heading, target) >= 110):
+                self._start_ambient("turn", math.cos(math.radians(heading)) < 0)
                 return True
+            if self.state == "run" and distance > self._stop_distance:
+                self._run_time += dt
+                self._turn_grace = 0.24
+                # Use a recent running heading, so a sweep past the cat over
+                # several samples still counts as a reversal.
+                change = (target - heading + 180) % 360 - 180
+                self._turn_heading += _clamp(change, -220 * dt, 220 * dt)
+            else:
+                self._turn_grace -= dt
         else:
             self._run_time = 0.0
+            self._turn_heading = None
+            self._turn_grace = 0.0
         return False
 
     def _tick_sulk_sleep(self, dt, hovered):
