@@ -30,12 +30,6 @@ AMBIENT_DURATIONS = {
     "turn": (0.08, 0.08, 0.08, 0.075, 0.075, 0.075, 0.08, 0.08),
     "happy-pet": (0.15, 0.15, 0.13, 0.18, 0.18, 0.18, 0.16, 0.22),
 }
-# Drawn but not played: the cat does not use them. They stay among the sprites,
-# so that their files are checked and their scales can still be set.
-UNUSED_DURATIONS = {
-    "sniff": (0.12, 0.14, 0.12, 0.12, 0.13, 0.16),
-    "look-away": (0.12, 0.12, 0.12, 0.45, 0.16, 0.12, 0.15),
-}
 HUNT_STALK_SECONDS = 0.44
 HUNT_WAIT_SECONDS = 1.4
 POUNCE_DURATIONS = (0.075, 0.075, 0.09, 0.09, 0.08, 0.10, 0.15)
@@ -47,7 +41,6 @@ SPRITES = {"groom": 8, "sleep": 2, "sad": 2, "held": 2, "pet": 8}
 SPRITES.update({name: 4 for _, name in DIRECTIONS})
 SPRITES.update({name: len(frames) for name, frames in REACTIONS.items()})
 SPRITES.update({name: len(frames) for name, frames in AMBIENT_DURATIONS.items()})
-SPRITES.update({name: len(frames) for name, frames in UNUSED_DURATIONS.items()})
 SPRITES["hunt"] = 14
 
 # The cat was drawn for this size; distances below are given for it

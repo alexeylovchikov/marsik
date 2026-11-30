@@ -20,11 +20,9 @@
   "tumble": 1.16,
   "roll": 1.2,
   "jump": 1.18,
-  "sniff": 1.22,
   "sleep-ear": 1.13,
   "stretch": 1.06,
   "turn": 1.24,
-  "look-away": 1.17,
   "happy-pet": 1.12,
   "hunt": 1.48
 }
