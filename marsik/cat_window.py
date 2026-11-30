@@ -149,7 +149,9 @@ class CatWindow(QWidget):
                 max(area.top() + half, area.bottom() - half))
 
     def tick(self, dt, x, y):
-        self._brain.tick(dt, (x, y))
+        hovered = self._brain.state == "sulk-sleep" and self.mask().contains(
+            self.mapFromGlobal(QPoint(round(x), round(y))))
+        self._brain.tick(dt, (x, y), hovered=hovered)
         self._sync()
 
     def _sync(self):

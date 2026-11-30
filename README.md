@@ -67,6 +67,8 @@ A ginger cat lives on the desktop.
 - Move the pointer near the sleeping cat and it flicks an ear and peeks. Waking it after a long nap makes it stretch and yawn.
 - A sharp change of direction during a chase makes the cat brake and turn before running back.
 
+Throw the cat again while it is sulking and it will curl up, doze and open one eye while the pointer is over it. Click the sleeping cat to wake it up. It stretches before chasing the pointer again.
+
 The window of the cat has the shape of the cat, so clicks next to it reach whatever is underneath.
 
 ### Tray menu

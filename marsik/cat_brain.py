@@ -67,6 +67,9 @@ SHAKE_WINDOW = 1.1
 SHAKE_STROKES = 4
 FLEE_SECONDS = 0.65
 SAD_SECONDS = 2.5
+SULK_SETTLE_ORDER = (3, 2, 1, 0)
+SULK_OPEN_EYE_FRAME = 3
+SULK_FRAME_SECONDS = 0.15
 PET_FRAME_SECONDS = 0.18
 # Frames 2-4 of the petting play twice: the hand strokes the cat again
 PET_FRAME_ORDER = (0, 1, 2, 3, 4, 2, 3, 4, 5, 6, 7)
@@ -142,6 +145,7 @@ class CatBrain:
         self._velocity_x = 0.0
         self._velocity_y = 0.0
         self._throw_time = 0.0
+        self._throw_streak = 0
         self._throw_floor = 0.0
         self._reset_shake(None)
         self._ambient_enabled = ambient_animations
@@ -161,6 +165,8 @@ class CatBrain:
         """Grooming and sleeping are drawn facing right."""
         if self.state in AMBIENT_DURATIONS or self.state in ("hunt", "pounce"):
             return self._ambient_mirror
+        if self.state == "sulk-sleep":
+            return self.sprite != "sad" and self._facing_left
         return self.state in ("groom", "sleep") and self._facing_left
 
     def _show(self, sprite, frame):
@@ -259,8 +265,8 @@ class CatBrain:
                 self._throw_time = 0.0
                 self._show("tumble", 6)
         elif self._throw_time >= LAND_SOFT_DELAY:
-            self.state = "avoid"
-            self._avoid_time = FLEE_SECONDS
+            self.state = "sulk-sleep" if self._throw_streak >= 2 else "avoid"
+            self._avoid_time = 0.0 if self.state == "sulk-sleep" else FLEE_SECONDS
             self._escape_angle = None
             self._show("sad", 0)
         else:
@@ -392,7 +398,23 @@ class CatBrain:
             self._run_time = 0.0
         return False
 
-    def tick(self, dt, cursor):
+    def _tick_sulk_sleep(self, dt, hovered):
+        self._avoid_time += dt
+        if self._avoid_time < SAD_SECONDS:
+            self._show("sad", int(self._avoid_time % 2.4 >= 2.25))
+            return
+        time = self._avoid_time - SAD_SECONDS
+        settle = int(time / SULK_FRAME_SECONDS)
+        if settle < len(SULK_SETTLE_ORDER):
+            self._show("stretch", SULK_SETTLE_ORDER[settle])
+            return
+        time -= len(SULK_SETTLE_ORDER) * SULK_FRAME_SECONDS
+        if hovered:
+            self._show("sleep-ear", SULK_OPEN_EYE_FRAME)
+        else:
+            self._show("sleep", int(time * SLEEP_FPS) % SPRITES["sleep"])
+
+    def tick(self, dt, cursor, *, hovered=False):
         """Advances the cat by dt seconds; cursor is (x, y)."""
         dt = min(dt, MAX_STEP)
 
@@ -406,6 +428,9 @@ class CatBrain:
             return
         if self.state in ("thrown", "landed"):
             self._update_throw(dt)
+            return
+        if self.state == "sulk-sleep":
+            self._tick_sulk_sleep(dt, hovered)
             return
         if self.state == "pet":
             self._pet_time += dt
@@ -438,6 +463,7 @@ class CatBrain:
                     self._show("sad", int(self._avoid_time % 2.4 >= 2.25))
                 return
             self.state = "run"
+            self._throw_streak = 0
 
         if self.state == "reaction":
             self._reaction_time += dt
@@ -516,13 +542,21 @@ class CatBrain:
                                       -THROW_MAX_SPEED_UP * self._k, THROW_MAX_SPEED_DOWN * self._k)
             self._throw_floor = _clamp(self.y + THROW_DROP * self._k, top, bottom)
             self._throw_time = 0.0
+            self._throw_streak += 1
             self.state = "thrown"
             self._show("tumble", 4)
             return
 
-        if self.state == "avoid":
+        if self.state == "sulk-sleep" and self.sprite != "sad":
+            self._throw_streak = 0
+            self._avoid_time = 0.0
+            self._reset_shake(None)
+            self._start_ambient("stretch")
+            return
+        if self.state in ("avoid", "sulk-sleep"):
             # Stroking the sad cat makes up with it; a fleeing cat ignores the click
             if self.sprite == "sad":
+                self._throw_streak = 0
                 self.state = "pet"
                 self._pet_time = 0.0
                 self._avoid_time = 0.0
